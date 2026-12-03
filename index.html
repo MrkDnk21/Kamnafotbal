@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotbalový kalendář</title>
+<meta name="description" content="Fotbalový kalendář zápasů 1. a 2. Bundesligy, 3. Ligy, DFB-Pokalu, rakouské Bundesligy a české Chance Ligy – výkop, tabulky, cesta autem, parkování a konkrétní spoje vlakem a busem na stadion.">
+<meta name="keywords" content="fotbalový kalendář, fotbal, Bundesliga, Chance Liga, rakouská Bundesliga, DFB-Pokal, zápasy, cesta na stadion">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Fotbalový kalendář">
+<meta property="og:description" content="Zápasy Bundesligy, DFB-Pokalu, rakouské ligy a Chance Ligy s cestou na stadion autem i vlakem.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<style>
+  /* ===== Apple styl: systémové barvy, SF písmo, světlý i tmavý režim ===== */
+  :root {
+    --bg: #f2f2f7; --panel: #ffffff; --panel2: #f2f2f7; --fill: rgba(118,118,128,.12); --line: rgba(60,60,67,.14);
+    --text: #1d1d1f; --muted: #6e6e73; --blue: #007aff; --red: #ff3b30; --green: #34c759;
+    --cz: #ff3b30; --at: #ff9500; --bl1: #007aff; --bl2: #34c759; --pok: #af52de; --bl3: #30b0c7;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+    --bar: rgba(242,242,247,.72); --hover: rgba(0,0,0,.035); --sel: rgba(0,122,255,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000; --panel: #1c1c1e; --panel2: #2c2c2e; --fill: rgba(118,118,128,.24); --line: rgba(84,84,88,.6);
+      --text: #f5f5f7; --muted: #98989d; --blue: #0a84ff; --red: #ff453a; --green: #30d158;
+      --cz: #ff453a; --at: #ff9f0a; --bl1: #0a84ff; --bl2: #30d158; --pok: #bf5af2; --bl3: #40c8e0;
+      --shadow: none; --bar: rgba(22,22,24,.72); --hover: rgba(255,255,255,.04); --sel: rgba(10,132,255,.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; letter-spacing: -.01em; }
+  a { color: var(--blue); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hlavička – velký titulek jako v iOS */
+  header { padding-top: 34px; padding-bottom: 6px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between; }
+  h1 { font-size: 40px; line-height: 1.05; margin: 0; font-weight: 700; letter-spacing: -.025em; }
+  h1 span { color: var(--muted); font-weight: 400; font-size: 15px; display: block; letter-spacing: 0; margin-top: 6px; }
+  .origin { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .origin label { color: var(--muted); font-size: 13px; }
+  input[type=text] { background: var(--fill); color: var(--text); border: none; border-radius: 10px; padding: 9px 12px; min-width: 210px; font: inherit; font-size: 15px; outline: none; transition: box-shadow .15s; }
+  input[type=text]:focus { box-shadow: 0 0 0 3px rgba(0,122,255,.35); }
+  button { font: inherit; font-size: 14px; font-weight: 500; color: var(--blue); background: var(--fill); border: none; border-radius: 980px; padding: 8px 15px; cursor: pointer; transition: opacity .15s, background .15s, transform .1s; }
+  button:hover { opacity: .85; }
+  button:active { transform: scale(.97); }
+  button.primary { background: var(--blue); color: #fff; }
+  .origin-now { font-size: 12.5px; color: var(--muted); width: 100%; }
+
+  /* Lepicí poloprůhledný panel */
+  .toolbar { position: sticky; top: 0; z-index: 20; background: var(--bar); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); margin-top: 14px; }
+  .bar { padding-top: 10px; padding-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { color: var(--text); background: var(--panel); box-shadow: 0 0 0 1px var(--line); border-radius: 980px; padding: 6px 13px; font-size: 13px; display: flex; gap: 7px; align-items: center; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .chip.off { opacity: .4; }
+  /* Segmentový přepínač */
+  .tabs { display: inline-flex; background: var(--fill); border-radius: 9px; padding: 2px; }
+  .tabs button { background: transparent; color: var(--text); border-radius: 7px; padding: 5px 16px; font-size: 13px; }
+  .tabs button.on { background: var(--panel); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+  @media (prefers-color-scheme: dark) { .tabs button.on { background: #636366; } }
+
+  .monthnav { display: flex; align-items: center; gap: 8px; padding-top: 22px; padding-bottom: 6px; }
+  .monthnav h2 { margin: 0 6px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; min-width: 230px; }
+  .monthnav h2::first-letter { text-transform: uppercase; }
+  .monthnav button.icon { width: 34px; height: 34px; padding: 0; font-size: 20px; flex: none; }
+  .monthnav button { flex: none; }
+  .status { color: var(--muted); font-size: 12.5px; min-height: 18px; padding-bottom: 10px; }
+  main { padding-bottom: 40px; }
+
+  /* Kalendář */
+  .cal { border-radius: 18px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
+  .dow, .week { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .dow div { padding: 10px 12px 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .day { min-height: 92px; padding: 8px 10px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+  .day:nth-child(7n) { border-right: none; }
+  .day:hover { background: var(--hover); }
+  .day.other .num { color: var(--muted); opacity: .55; }
+  .day.other .pills { opacity: .5; }
+  .num { font-weight: 500; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 50%; margin: -2px 0 0 -4px; }
+  .day.today .num { background: var(--red); color: #fff; font-weight: 600; }
+  .day.sel { background: var(--sel); }
+  .day.sel:not(.today) .num { background: var(--text); color: var(--panel); font-weight: 600; }
+  .day.empty { cursor: default; }
+  .pills { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+  .pill { font-size: 11px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+
+  /* Rozbalený den */
+  .expand { border-top: 1px solid var(--line); background: var(--panel2); padding: 18px 18px 20px; animation: open .25s cubic-bezier(.2,.8,.2,1); }
+  @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+  .expand h3 { margin: 0 0 12px 4px; font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+  .expand h3::first-letter { text-transform: uppercase; }
+  .match { border-radius: 14px; margin-bottom: 10px; background: var(--panel); overflow: hidden; box-shadow: var(--shadow); }
+  .mrow { display: grid; grid-template-columns: 62px 96px 1fr auto; gap: 12px; align-items: center; padding: 13px 16px; cursor: pointer; transition: background .15s; }
+  .mrow:hover { background: var(--hover); }
+  .time { font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .lg { font-size: 11px; font-weight: 600; border-radius: 6px; padding: 3px 8px; color: #fff; width: fit-content; }
+  .teams { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .team { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 15.5px; }
+  .team img { width: 24px; height: 24px; object-fit: contain; }
+  .rk { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .vs { color: var(--muted); font-size: 13px; }
+  .score { font-weight: 700; font-size: 17px; padding: 2px 9px; background: var(--fill); border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .where { color: var(--muted); font-size: 12.5px; text-align: right; line-height: 1.35; }
+  .chev { display: inline-block; transition: transform .2s; color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .match.open .chev { transform: rotate(90deg); }
+  .detail { display: none; border-top: 1px solid var(--line); padding: 16px; background: var(--panel2); }
+  .match.open .detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+
+  /* Karty v detailu */
+  .card { background: var(--panel); border-radius: 14px; padding: 15px 17px; box-shadow: var(--shadow); }
+  .card.wide { grid-column: 1 / -1; }
+  .card h4 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .map { width: 100%; height: 380px; border: none; border-radius: 12px; display: block; background: var(--fill); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 14.5px; }
+  .kv > span { color: var(--muted); }
+  .kv b { font-weight: 600; }
+  .big { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .links a { font-size: 13px; font-weight: 500; text-decoration: none; border-radius: 980px; padding: 6px 13px; background: var(--fill); color: var(--blue); transition: opacity .15s; }
+  .links a:hover { opacity: .75; }
+  .itins { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 8px; }
+  .itin { border-radius: 12px; padding: 12px 14px; background: var(--panel2); }
+  .itin .head { display: flex; justify-content: space-between; font-weight: 600; font-size: 16px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .leg { display: grid; grid-template-columns: 24px 1fr; gap: 6px; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .leg:first-of-type { border-top: none; }
+  .leg .line { display: inline-block; font-weight: 600; border-radius: 5px; padding: 0 6px; margin-right: 4px; background: var(--blue); color: #fff; font-size: 12px; }
+  .subh { font-weight: 600; margin: 16px 0 6px; font-size: 15px; }
+  .subh:first-child { margin-top: 0; }
+
+  /* Tabulky */
+  .tabgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; }
+  td img { width: 20px; height: 20px; object-fit: contain; vertical-align: -5px; margin-right: 8px; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--fill); border-top-color: var(--muted); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hide { display: none !important; }
+
+  /* Klikací řádky tabulky */
+  tr.trow { cursor: pointer; transition: background .15s; }
+  tr.trow:hover td { background: var(--hover); }
+  tr.trow td:nth-child(2)::after { content: '›'; color: var(--muted); margin-left: 6px; opacity: 0; transition: opacity .15s; }
+  tr.trow:hover td:nth-child(2)::after { opacity: 1; }
+
+  /* Okno (sheet) – tým / soupiska / hráč */
+  .sheet { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet-panel { position: relative; width: min(760px, 100%); max-height: 92vh; background: var(--panel2); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; box-shadow: 0 -10px 40px rgba(0,0,0,.2); animation: up .35s cubic-bezier(.2,.9,.25,1); }
+  @media (min-width: 800px) { .sheet { align-items: center; } .sheet-panel { border-radius: 22px; max-height: 88vh; } }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  .sheet-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--bar); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-radius: 22px 22px 0 0; }
+  .sheet-head b { font-size: 16px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+  .sheet-head button { background: none; padding: 4px 6px; font-size: 16px; }
+  .sheet-head #sheetClose { justify-self: end; font-weight: 600; }
+  .sheet-head #sheetBack { justify-self: start; }
+  .sheet-body { overflow-y: auto; padding: 18px; }
+  .hero { display: flex; gap: 18px; align-items: center; margin-bottom: 16px; }
+  .hero img { width: 84px; height: 84px; object-fit: contain; }
+  .hero img.photo { width: 120px; height: 150px; object-fit: cover; object-position: top; border-radius: 16px; background: var(--fill); }
+  .hero h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .hero .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .prose { font-size: 15px; line-height: 1.6; white-space: pre-line; }
+  .group { background: var(--panel); border-radius: 14px; overflow: hidden; margin: 8px 0 18px; box-shadow: var(--shadow); }
+  .group-h { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 4px 0; }
+  .prow { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+  .prow:first-child { border-top: none; }
+  .prow:hover { background: var(--hover); }
+  .prow .no { width: 30px; text-align: center; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .prow .av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--fill); flex: none; }
+  .prow .nm { flex: 1; font-weight: 500; }
+  .prow .nat { color: var(--muted); font-size: 12.5px; }
+  .prow .go { color: var(--muted); }
+  .bigbtn { display: block; width: 100%; padding: 13px; border-radius: 14px; font-size: 16px; font-weight: 600; margin-top: 14px; }
+  footer { padding-bottom: 40px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 12px; }
+    h1 { font-size: 32px; }
+    .monthnav h2 { min-width: 0; flex: 1; font-size: 24px; }
+    input[type=text] { min-width: 0; flex: 1; }
+    .map { height: 280px; }
+    .day { min-height: 64px; padding: 5px; }
+    .pill { font-size: 0; gap: 0; }
+    .pills { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .mrow { grid-template-columns: 50px 1fr auto; padding: 12px; }
+    .mrow .lgcell, .where { display: none; }
+    .tabgrid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Fotbalový kalendář <span>1., 2. a 3. německá liga · DFB-Pokal · rakouská Bundesliga · Chance Liga</span></h1>
+  <div class="origin">
+    <label for="originInput">Odkud pojedu</label>
+    <input id="originInput" type="text" placeholder="Praha, Brno, Plzeň…">
+    <button id="originBtn" class="primary">Nastavit</button>
+    <button id="geoBtn" title="Použít moji polohu">Moje poloha</button>
+    <div class="origin-now" id="originNow"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="bar wrap">
+    <div class="chips" id="chips"></div>
+    <div class="tabs">
+      <button id="tabCal" class="on">Kalendář</button>
+      <button id="tabTab">Tabulky</button>
+    </div>
+  </div>
+</div>
+
+<div id="calView" class="wrap">
+  <div class="monthnav">
+    <h2 id="monthTitle"></h2>
+    <button id="prevM" class="icon" aria-label="Předchozí měsíc">‹</button>
+    <button id="nextM" class="icon" aria-label="Další měsíc">›</button>
+    <button id="todayBtn">Dnes</button>
+  </div>
+  <div class="status" id="status"></div>
+  <main><div class="cal" id="cal"></div></main>
+</div>
+
+<div id="tabView" class="wrap hide">
+  <div class="monthnav"><h2>Tabulky</h2></div>
+  <div class="status" id="status2"></div>
+  <main><div class="tabgrid" id="tables"></div></main>
+</div>
+
+<footer class="wrap">
+  Data: OpenLigaDB (Bundesliga), TheSportsDB a Wikipedie (Rakousko, Česko), OSRM / OpenStreetMap (trasa autem), Transitous (konkrétní spoje vlak/bus/MHD), Mapy.cz (mapa).<br>
+  Časy jsou v SEČ (Praha). Parkování a doporučení dopravy jsou orientační – před cestou ověřte web klubu a jízdní řád.
+</footer>
+
+<div id="sheet" class="sheet hide" role="dialog" aria-modal="true">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <button id="sheetBack">‹ Zpět</button>
+      <b id="sheetTitle"></b>
+      <button id="sheetClose">Hotovo</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="stadiony.js"></script>
+<script>
+// ============================================================
+//  Konfigurace
+// ============================================================
+const NOW = new Date();
+const SEASON_Y = NOW.getMonth() >= 6 ? NOW.getFullYear() : NOW.getFullYear() - 1; // sezóna začíná v létě
+const SEASON_S = `${SEASON_Y}-${SEASON_Y + 1}`;
+const TSDB = 'https://www.thesportsdb.com/api/v1/json/123/';
+const OLDB = 'https://api.openligadb.de/';
+const TRANSIT = 'https://api.transitous.org/api/v1/';
+const TZ = 'Europe/Prague';
+const ARRIVE_BEFORE = 60 * 60e3;   // příjezd nejpozději hodinu před výkopem
+
+const LEAGUES = {
+  cz:  { name: 'Chance Liga',      short: 'CZ',  flag: '🇨🇿', color: 'var(--cz)',  tsdb: 4631, rounds: 30 },
+  at:  { name: 'Bundesliga AT',    short: 'AT',  flag: '🇦🇹', color: 'var(--at)',  tsdb: 4621, rounds: 22 },
+  bl1: { name: '1. Bundesliga',    short: 'BL1', flag: '🇩🇪', color: 'var(--bl1)', oldb: 'bl1' },
+  bl2: { name: '2. Bundesliga',    short: 'BL2', flag: '🇩🇪', color: 'var(--bl2)', oldb: 'bl2' },
+  bl3: { name: '3. Liga',          short: 'BL3', flag: '🇩🇪', color: 'var(--bl3)', oldb: 'bl3' },
+  dfb: { name: 'DFB-Pokal',        short: 'POK', flag: '🏆', color: 'var(--pok)', oldb: 'dfb', cup: true },
+};
+
+const state = {
+  matches: new Map(),          // id -> zápas
+  tables: { cz: [], at: [], bl1: [], bl2: [], bl3: [], dfb: [] },
+  active: JSON.parse(localStorage.getItem('fk_active') || '["cz","at","bl1","bl2","bl3","dfb"]'),
+  month: new Date(NOW.getFullYear(), NOW.getMonth(), 1),
+  selDay: null,
+  openMatch: null,
+  origin: JSON.parse(localStorage.getItem('fk_origin') || 'null') || { name: 'Praha', lat: 50.0874, lon: 14.4212 },
+  progress: {},
+};
+
+// ============================================================
+//  Pomocné funkce
+// ============================================================
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ß/g, 'ss');
+const dayKey = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(d);   // YYYY-MM-DD
+const hm = (d) => new Intl.DateTimeFormat('cs-CZ', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(d);
+const longDate = (d) => new Intl.DateTimeFormat('cs-CZ', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+const fmtDur = (sec) => { const m = Math.round(sec / 60); const h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function cacheGet(key, ttl) {
+  try {
+    const v = JSON.parse(localStorage.getItem('fkc_' + key));
+    if (!v) return null;
+    if (v.t !== 0 && Date.now() - v.t > ttl) return null;
+    return v.d;
+  } catch { return null; }
+}
+function cacheSet(key, data, permanent = false) {
+  try { localStorage.setItem('fkc_' + key, JSON.stringify({ t: permanent ? 0 : Date.now(), d: data })); } catch { /* plné úložiště */ }
+}
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status + ' ' + url);
+  return r.json();
+}
+
+// TheSportsDB má limit cca 30 dotazů/min – fronta s rozestupy
+let tsdbChain = Promise.resolve();
+let tsdbWaiting = false;
+function tsdbGet(path) {
+  const p = tsdbChain.then(async () => {
+    // při překročení limitu API odpovídá chybou → počkat a zkusit znovu
+    for (let i = 0; i < 5; i++) {
+      try {
+        const res = await getJSON(TSDB + path);
+        await sleep(4000);
+        return res;
+      } catch (e) {
+        tsdbWaiting = true; renderStatus();
+        await sleep([10, 20, 30, 45, 60][i] * 1000);
+        tsdbWaiting = false;
+      }
+    }
+    throw new Error('TheSportsDB neodpovídá');
+  });
+  tsdbChain = p.catch(() => {});
+  return p;
+}
+
+let renderTimer = null;
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(() => {
+    // když má uživatel otevřený detail zápasu, kalendář nepřekreslujeme (aby detail neblikal)
+    if (state.openMatch) calDirty = true; else renderCalendar();
+    renderTables(); renderStatus();
+  }, 150);
+}
+let calDirty = false;
+
+// ============================================================
+//  Stadiony
+// ============================================================
+function findStadium(teamName, list = window.STADIONY) {
+  const n = norm(teamName);
+  let best = null, bestLen = 0;
+  for (const st of list) {
+    for (const k of st.k) {
+      if (n.includes(k) && k.length > bestLen) { best = st; bestLen = k.length; }
+    }
+  }
+  return best;
+}
+const geoCache = {};
+async function geocode(text) {
+  if (geoCache[text]) return geoCache[text];
+  const res = await getJSON(TRANSIT + 'geocode?text=' + encodeURIComponent(text) + '&language=cs');
+  const hit = (res || []).find(x => x.lat != null);
+  geoCache[text] = hit ? { name: hit.name, lat: hit.lat, lon: hit.lon } : null;
+  return geoCache[text];
+}
+// "SC St. Tönis 1911" → "St. Tönis", "FC 08 Homburg" → "Homburg"
+function clubTown(name) {
+  const drop = /^(\d+\.?|\d{2,4}|[A-ZÄÖÜ]{2,5}|VfB|VfL|VfR|SpVgg|SpVg|TuS|TuRU|SSV|SVgg|Sportfreunde|Spfr\.?|Rot-Wei(ss|ß)|Blau-Wei(ss|ß)|Schwarz-Wei(ss|ß)|Kickers|Eintracht|Viktoria|Borussia|Fortuna|Union|Germania|Teutonia|Alemannia|Preu(ss|ß)en|Concordia|Sportclub|Sportverein|e\.V\.?|II|U23|Amateure)$/;
+  const t = name.split(/\s+/).filter(w => !drop.test(w));
+  return t.join(' ').trim();
+}
+async function stadiumFor(m) {
+  if (m._st !== undefined) return m._st;
+  // finále DFB-Pokalu se hraje vždy na Olympiastadionu v Berlíně
+  let st = m.final ? findStadium('hertha') : findStadium(m.home);
+  if (!st && m.venue) {
+    try {
+      const g = await geocode(m.venue + (m.city ? ' ' + m.city : ''));
+      if (g) st = { s: m.venue, m: m.city || '', lat: g.lat, lon: g.lon,
+        park: 'Pro tento stadion nemám uložené doporučení – použijte odkaz na vyhledání parkovišť v okolí.', mhd: '' };
+    } catch { }
+  }
+  if (!st && LEAGUES[m.lg].cup) {
+    // malý (amatérský) klub v poháru → aspoň obec, kde klub sídlí (z názvu klubu)
+    const town = clubTown(m.home);
+    try {
+      const g = town && await geocode(town + ', Deutschland');
+      if (g) st = { s: `hřiště klubu ${m.home}`, m: town, lat: g.lat, lon: g.lon, guess: true,
+        park: 'Stadion tohoto klubu nemám v databázi – trasa vede do centra obce. Přesné místo a parkování ověřte na webu klubu.', mhd: '' };
+    } catch { }
+  }
+  m._st = st || null;
+  return m._st;
+}
+
+// ============================================================
+//  Načítání dat – Bundesliga (OpenLigaDB)
+// ============================================================
+function roundName(g) {
+  return g.replace(/(\d+)\.\s*(Spieltag|Runde)/i, '$1. kolo')
+    .replace(/^Achtelfinale$/i, 'Osmifinále').replace(/^Viertelfinale$/i, 'Čtvrtfinále')
+    .replace(/^Halbfinale$/i, 'Semifinále').replace(/^Finale$/i, 'Finále (Berlín)');
+}
+
+async function loadOLDB(lg) {
+  const code = LEAGUES[lg].oldb;
+  state.progress[lg] = 'načítám…';
+  scheduleRender();
+  const cup = LEAGUES[lg].cup;
+  try {
+    const [matches, table] = await Promise.all([
+      getJSON(`${OLDB}getmatchdata/${code}/${SEASON_Y}`),
+      cup ? Promise.resolve([]) : getJSON(`${OLDB}getbltable/${code}/${SEASON_Y}`),
+    ]);
+    for (const x of matches) {
+      // u poháru může být i výsledek po prodloužení / penaltách – vezmeme poslední zapsaný
+      const res = x.matchResults || [];
+      const end = res.find(r => r.resultTypeID === 2) || (cup ? res[res.length - 1] : null) || null;
+      const g = x.group?.groupName || '';
+      state.matches.set(lg + x.matchID, {
+        id: lg + x.matchID, lg,
+        ts: new Date(x.matchDateTimeUTC),
+        home: x.team1.teamName, away: x.team2.teamName,
+        homeLogo: x.team1.teamIconUrl, awayLogo: x.team2.teamIconUrl,
+        venue: x.location?.locationStadium || '', city: x.location?.locationCity || '',
+        round: roundName(g),
+        final: cup && /^finale$/i.test(g.trim()),
+        score: x.matchIsFinished && end ? [end.pointsTeam1, end.pointsTeam2] : null,
+      });
+    }
+    state.tables[lg] = table.map((t, i) => ({
+      rank: i + 1, team: t.teamName, logo: t.teamIconUrl, played: t.matches,
+      w: t.won, d: t.draw, l: t.lost, gf: t.goals, ga: t.opponentGoals, pts: t.points,
+    }));
+    state.progress[lg] = 'ok';
+  } catch (e) {
+    state.progress[lg] = 'chyba: ' + e.message;
+  }
+  scheduleRender();
+}
+
+// ============================================================
+//  Načítání dat – Rakousko a Česko (TheSportsDB, po kolech)
+// ============================================================
+function addTsdbEvents(lg, events) {
+  for (const e of events || []) {
+    const ts = new Date((e.strTimestamp || (e.dateEvent + 'T' + (e.strTime || '00:00:00'))) + 'Z');
+    const hasScore = e.intHomeScore != null && e.intHomeScore !== '' && e.intAwayScore != null && e.intAwayScore !== '';
+    state.matches.set(lg + e.idEvent, {
+      id: lg + e.idEvent, lg, ts,
+      home: e.strHomeTeam, away: e.strAwayTeam,
+      homeLogo: e.strHomeTeamBadge ? e.strHomeTeamBadge + '/tiny' : '', awayLogo: e.strAwayTeamBadge ? e.strAwayTeamBadge + '/tiny' : '',
+      venue: e.strVenue || '', city: '', round: e.intRound ? e.intRound + '. kolo' : '',
+      score: hasScore && ts < NOW ? [+e.intHomeScore, +e.intAwayScore] : null,
+      postponed: e.strPostponed === 'yes',
+    });
+  }
+}
+
+function computeTable(lg) {
+  const rows = {};
+  const row = (name, logo) => rows[name] || (rows[name] = { team: name, logo, played: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 });
+  for (const m of state.matches.values()) {
+    if (m.lg !== lg) continue;
+    const h = row(m.home, m.homeLogo), a = row(m.away, m.awayLogo);
+    if (!m.score) continue;
+    const [g1, g2] = m.score;
+    h.played++; a.played++; h.gf += g1; h.ga += g2; a.gf += g2; a.ga += g1;
+    if (g1 > g2) { h.w++; a.l++; h.pts += 3; } else if (g1 < g2) { a.w++; h.l++; a.pts += 3; } else { h.d++; a.d++; h.pts++; a.pts++; }
+  }
+  state.tables[lg] = Object.values(rows)
+    .sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || x.team.localeCompare(y.team))
+    .map((r, i) => ({ ...r, rank: i + 1 }));
+}
+
+// ---------- Tabulky CZ / AT z Wikipedie (jeden dotaz na ligu) ----------
+const WIKI = { cz: 'Czech_First_League', at: 'Austrian_Football_Bundesliga' };
+state.tableReady = {};
+async function loadWikiTable(lg) {
+  const key = `wiki_${lg}_${SEASON_S}`;
+  let rows = cacheGet(key, 3 * 3600e3);
+  if (!rows) {
+    const title = `${SEASON_Y}–${String(SEASON_Y + 1).slice(2)}_${WIKI[lg]}`;
+    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/html/' + encodeURIComponent(title));
+    if (!r.ok) throw new Error('Wikipedie ' + r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const tb = [...doc.querySelectorAll('table.wikitable')].find(t => {
+      const h = t.querySelector('tr')?.textContent || '';
+      return /Pos/.test(h) && /Pts/.test(h) && /Pld/.test(h);
+    });
+    if (!tb) throw new Error('tabulka nenalezena');
+    const head = [...tb.querySelector('tr').children].map(c => c.textContent.trim());
+    const ix = (n) => head.findIndex(h => h.startsWith(n));
+    rows = [...tb.querySelectorAll('tr')].slice(1).map(tr => {
+      const c = [...tr.children].map(x => x.textContent.trim());
+      const num = (n) => parseInt(c[ix(n)], 10) || 0;
+      return {
+        rank: num('Pos'), team: (c[ix('Team')] || '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim(),
+        played: num('Pld'), w: num('W'), d: num('D'), l: num('L'), gf: num('GF'), ga: num('GA'), pts: num('Pts'),
+      };
+    }).filter(r => r.team && r.rank);
+    cacheSet(key, rows);
+  }
+  state.tables[lg] = rows;
+  state.tableReady[lg] = true;
+  scheduleRender();
+}
+
+// ---------- Rozpis zápasů CZ / AT z TheSportsDB (po kolech, s prioritou) ----------
+const TS = {};   // lg -> { played, dates: {r: ms}, pending: Set }
+const roundKey = (lg, r) => `${lg}_${SEASON_S}_r${r}`;
+
+function storeRound(lg, r, events) {
+  addTsdbEvents(lg, events);
+  if (events.length) {
+    const ts = events.map(e => new Date(e.strTimestamp + 'Z').getTime()).sort();
+    TS[lg].dates[r] = ts[Math.floor(ts.length / 2)];
+  }
+}
+
+function estRoundDate(lg, r) {
+  const t = TS[lg];
+  const known = Object.keys(t.dates).map(Number);
+  if (known.length) {
+    const k = known.reduce((a, b) => Math.abs(b - r) < Math.abs(a - r) ? b : a);
+    return t.dates[k] + (r - k) * 7 * 86400e3;
+  }
+  return NOW.getTime() + (r - t.played - 0.5) * 7 * 86400e3;
+}
+
+function initTSDB(lg) {
+  const L = LEAGUES[lg];
+  const t = TS[lg] = { played: 0, dates: {}, pending: new Set(), failed: {}, max: L.rounds + 10 };
+  const tab = state.tables[lg];
+  t.played = tab?.length ? Math.max(...tab.map(x => x.played))
+    : Math.min(L.rounds, Math.max(0, Math.floor((NOW - new Date(SEASON_Y, 6, 25)) / (7 * 86400e3))));
+  for (let r = 1; r <= t.max; r++) {
+    const cached = cacheGet(roundKey(lg, r), 3 * 3600e3);
+    if (cached) storeRound(lg, r, cached);
+    else t.pending.add(r);
+  }
+  updateProgress(lg);
+}
+
+function updateProgress(lg) {
+  const t = TS[lg];
+  const left = [...t.pending].filter(r => r <= LEAGUES[lg].rounds).length;
+  state.progress[lg] = left ? `zbývá načíst ${left} kol` : 'ok';
+}
+
+let workerRunning = false;
+async function tsdbWorker() {
+  if (workerRunning) return;
+  workerRunning = true;
+  while (true) {
+    // vybrat kolo, které je nejblíž zobrazenému měsíci
+    const target = new Date(state.month.getFullYear(), state.month.getMonth(), 15).getTime();
+    let best = null, bestD = Infinity;
+    for (const lg of ['cz', 'at']) {
+      const t = TS[lg];
+      if (!t) continue;
+      for (const r of t.pending) {
+        let d = Math.abs(estRoundDate(lg, r) - target);
+        if (r > LEAGUES[lg].rounds) d += 1e12;           // nadstavba až nakonec
+        if (!state.active.includes(lg)) d += 5e11;       // skryté ligy později
+        if (d < bestD) { bestD = d; best = { lg, r }; }
+      }
+    }
+    if (!best) break;
+    const { lg, r } = best, t = TS[lg];
+    try {
+      const res = await tsdbGet(`eventsround.php?id=${LEAGUES[lg].tsdb}&r=${r}&s=${SEASON_S}`);
+      const events = res?.events || [];
+      // kolo, které je celé odehrané, se už nemění → uložit natrvalo
+      const done = events.length && events.every(e => e.intHomeScore != null && e.intHomeScore !== '' && new Date(e.strTimestamp + 'Z') < new Date(Date.now() - 3 * 3600e3));
+      cacheSet(roundKey(lg, r), events, !!done);
+      storeRound(lg, r, events);
+      t.pending.delete(r);
+      if (!events.length && r > LEAGUES[lg].rounds) for (let x = r + 1; x <= t.max; x++) t.pending.delete(x);
+    } catch {
+      t.failed[r] = (t.failed[r] || 0) + 1;
+      if (t.failed[r] >= 2) { t.pending.delete(r); state.incomplete = { ...(state.incomplete || {}), [lg]: true }; }
+    }
+    updateProgress(lg);
+    if (!state.tableReady[lg]) computeTable(lg);
+    scheduleRender();
+  }
+  workerRunning = false;
+}
+
+async function loadTSDB(lg) {
+  try { await loadWikiTable(lg); }
+  catch (e) { console.warn('Tabulka z Wikipedie nedostupná, počítám z výsledků', e); }
+  initTSDB(lg);
+  if (!state.tableReady[lg]) computeTable(lg);
+  scheduleRender();
+  tsdbWorker();
+}
+
+// ============================================================
+//  Tabulka – postavení týmu (názvy týmů se v různých zdrojích liší → porovnání podle slov)
+// ============================================================
+const STOP = new Set(['fc', 'fk', 'sk', 'sv', 'ac', 'sc', 'tsv', 'scr', 'wsg', 'mfk', 'cf', 'prague', 'praha', 'vienna', 'wien', 'club', 'the']);
+const toks = (s) => { const t = norm(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 1 && !STOP.has(x)); return t.length ? t : [norm(s)]; };
+function teamSim(a, b) {
+  const A = toks(a), B = toks(b);
+  const inter = A.filter(x => B.includes(x)).length;
+  return inter / (new Set([...A, ...B]).size);
+}
+function standing(lg, team) {
+  if (LEAGUES[lg].cup) {
+    // pohár nemá tabulku → ukážeme postavení týmu v jeho lize (1. nebo 2. Bundesliga)
+    for (const l of ['bl1', 'bl2', 'bl3']) {
+      const s = standing(l, team);
+      if (s) return { ...s, inLeague: LEAGUES[l].short, inLeagueName: LEAGUES[l].name };
+    }
+    return null;
+  }
+  const ready = LEAGUES[lg].tsdb ? (state.tableReady[lg] || state.progress[lg] === 'ok') : state.progress[lg] === 'ok';
+  if (!ready) return null;
+  const t = state.tables[lg] || [];
+  let best = t.find(r => r.team === team), bs = best ? 1 : 0;
+  if (!best) for (const r of t) { const s = teamSim(r.team, team); if (s > bs) { bs = s; best = r; } }
+  return bs >= 0.34 ? best : null;
+}
+function logoFor(lg, team) {
+  let best = '', bs = 0;
+  for (const m of state.matches.values()) {
+    if (m.lg !== lg) continue;
+    for (const [n, l] of [[m.home, m.homeLogo], [m.away, m.awayLogo]]) {
+      const s = n === team ? 1 : teamSim(n, team);
+      if (s > bs && l) { bs = s; best = l; }
+    }
+    if (bs === 1) break;
+  }
+  return bs >= 0.34 ? best : '';
+}
+
+// ============================================================
+//  Render – filtry a stav
+// ============================================================
+function renderChips() {
+  $('chips').innerHTML = Object.entries(LEAGUES).map(([k, L]) =>
+    `<button class="chip ${state.active.includes(k) ? '' : 'off'}" data-lg="${k}"><span class="dot" style="background:${L.color}"></span>${L.flag} ${L.name}</button>`
+  ).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const k = b.dataset.lg;
+    state.active = state.active.includes(k) ? state.active.filter(x => x !== k) : [...state.active, k];
+    localStorage.setItem('fk_active', JSON.stringify(state.active));
+    renderChips(); renderCalendar(); renderTables();
+  });
+}
+
+function renderStatus() {
+  const parts = Object.entries(LEAGUES).map(([k, L]) => {
+    const p = state.progress[k];
+    if (!p) return '';
+    if (p === 'ok') return '';
+    return `${p.startsWith('chyba') ? '⚠️' : '<span class="spinner"></span>'}${L.name}: ${esc(p)}`;
+  }).filter(Boolean);
+  if (parts.length) parts.push(tsdbWaiting ? 'čekám na limit API…' : 'kola se stahují postupně (limit API), nejdřív zobrazený měsíc; příště už z mezipaměti');
+  const txt = parts.length ? parts.join(' &nbsp;·&nbsp; ') : `Sezóna ${SEASON_S} · ${state.matches.size} zápasů načteno`;
+  $('status').innerHTML = txt; $('status2').innerHTML = txt;
+  $('originNow').textContent = `Výchozí místo: ${state.origin.name} (${state.origin.lat.toFixed(3)}, ${state.origin.lon.toFixed(3)})`;
+}
+
+// ============================================================
+//  Render – kalendář
+// ============================================================
+function matchesByDay() {
+  const map = {};
+  for (const m of state.matches.values()) {
+    if (!state.active.includes(m.lg)) continue;
+    (map[dayKey(m.ts)] ||= []).push(m);
+  }
+  for (const k in map) map[k].sort((a, b) => a.ts - b.ts || a.lg.localeCompare(b.lg));
+  return map;
+}
+
+function renderCalendar() {
+  calDirty = false;
+  const byDay = matchesByDay();
+  const m0 = state.month;
+  $('monthTitle').textContent = new Intl.DateTimeFormat('cs-CZ', { month: 'long', year: 'numeric' }).format(m0);
+  const first = new Date(m0.getFullYear(), m0.getMonth(), 1);
+  const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7)); // pondělí
+  const last = new Date(m0.getFullYear(), m0.getMonth() + 1, 0);
+  const todayK = dayKey(NOW);
+
+  let html = '<div class="dow">' + ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'].map(d => `<div>${d}</div>`).join('') + '</div>';
+  const d = new Date(start);
+  while (d <= last || d.getDay() !== 1) {
+    let week = '<div class="week">';
+    let selInWeek = false;
+    for (let i = 0; i < 7; i++) {
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const list = byDay[k] || [];
+      const counts = {};
+      list.forEach(x => counts[x.lg] = (counts[x.lg] || 0) + 1);
+      const pills = Object.keys(LEAGUES).filter(lg => counts[lg]).map(lg =>
+        `<span class="pill" style="--c:${LEAGUES[lg].color}">${LEAGUES[lg].short} · ${counts[lg]}</span>`).join('');
+      const cls = ['day', d.getMonth() !== m0.getMonth() ? 'other' : '', k === todayK ? 'today' : '', k === state.selDay ? 'sel' : '', list.length ? '' : 'empty'].join(' ');
+      if (k === state.selDay) selInWeek = true;
+      week += `<div class="${cls}" data-day="${k}"><span class="num">${d.getDate()}</span><div class="pills">${pills}</div></div>`;
+      d.setDate(d.getDate() + 1);
+    }
+    week += '</div>';
+    html += week;
+    if (selInWeek) html += renderDayPanel(state.selDay, byDay[state.selDay] || []);
+    if (d > last && d.getDay() === 1) break;
+  }
+  $('cal').innerHTML = html;
+
+  $('cal').querySelectorAll('.day').forEach(el => el.onclick = () => {
+    if (el.classList.contains('empty') && state.selDay !== el.dataset.day) return;
+    state.selDay = state.selDay === el.dataset.day ? null : el.dataset.day;
+    state.openMatch = null;
+    renderCalendar();
+  });
+  $('cal').querySelectorAll('.mrow').forEach(el => el.onclick = () => {
+    const id = el.dataset.id;
+    state.openMatch = state.openMatch === id ? null : id;
+    if (!state.openMatch && calDirty) { calDirty = false; renderCalendar(); return; }
+    $('cal').querySelectorAll('.match').forEach(x => x.classList.toggle('open', x.dataset.id === state.openMatch));
+    if (state.openMatch) loadDetail(state.matches.get(id));
+  });
+  if (state.openMatch) {
+    const m = state.matches.get(state.openMatch);
+    if (m) loadDetail(m);
+  }
+}
+
+function teamHtml(m, side) {
+  const name = side === 'h' ? m.home : m.away;
+  const logo = side === 'h' ? m.homeLogo : m.awayLogo;
+  const s = standing(m.lg, name);
+  return `<span class="team">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${esc(name)}${s ? ` <span class="rk">(${s.inLeague ? s.inLeague + ' ' : ''}${s.rank}.)</span>` : ''}</span>`;
+}
+
+function renderDayPanel(k, list) {
+  const [y, mo, da] = k.split('-').map(Number);
+  const title = longDate(new Date(Date.UTC(y, mo - 1, da, 12)));
+  if (!list.length) return `<div class="expand"><h3>${title}</h3><div class="muted">V tento den se v zvolených soutěžích nehraje.</div></div>`;
+  return `<div class="expand"><h3>${title} · ${list.length} ${list.length === 1 ? 'zápas' : list.length < 5 ? 'zápasy' : 'zápasů'}</h3>` +
+    list.map(m => {
+      const L = LEAGUES[m.lg];
+      const st = m.final ? findStadium('hertha') : findStadium(m.home);
+      return `<div class="match ${state.openMatch === m.id ? 'open' : ''}" data-id="${m.id}">
+        <div class="mrow" data-id="${m.id}">
+          <div class="time">${hm(m.ts)}</div>
+          <div class="lgcell"><span class="lg" style="background:${L.color}">${L.flag} ${L.short}</span></div>
+          <div class="teams">${teamHtml(m, 'h')}${m.score ? `<span class="score">${m.score[0]} : ${m.score[1]}</span>` : '<span class="vs">vs</span>'}${teamHtml(m, 'a')}${m.postponed ? ' <span class="muted">(odloženo)</span>' : ''}</div>
+          <div class="where">${esc(st ? st.s : m.venue)}<br>${esc(st ? st.m : m.city)} <span class="chev">❯</span></div>
+        </div>
+        <div class="detail" id="det_${m.id}"></div>
+      </div>`;
+    }).join('') + '</div>';
+}
+
+// ============================================================
+//  Detail zápasu – tabulka, auto, parkování, vlak/bus
+// ============================================================
+const detailCache = {};
+
+async function loadDetail(m) {
+  const el = document.getElementById('det_' + m.id);
+  if (!el) return;
+  const st = await stadiumFor(m);
+  const L = LEAGUES[m.lg];
+  const o = state.origin;
+  const hs = standing(m.lg, m.home), as = standing(m.lg, m.away);
+  const tRow = (s, name) => s
+    ? `<b>${s.rank}. ${esc(name)}</b><span>${s.inLeagueName ? esc(s.inLeagueName) + ' · ' : ''}${s.pts} b · ${s.played} z · skóre ${s.gf}:${s.ga} (${s.w}-${s.d}-${s.l})</span>`
+    : `<b>${esc(name)}</b><span class="muted">${L.cup ? 'nehraje 1., 2. ani 3. ligu' : 'tabulka se načítá…'}</span>`;
+  const mapsQ = st ? `${st.lat},${st.lon}` : encodeURIComponent(m.venue + ' ' + m.city);
+  const past = m.ts < NOW;
+
+  el.innerHTML = `
+    <div class="card">
+      <h4>Zápas</h4>
+      <div class="kv">
+        <span>Výkop</span><b>${hm(m.ts)} · ${longDate(m.ts)}</b>
+        <span>Soutěž</span><b>${L.flag} ${L.name}${m.round ? ' · ' + esc(m.round) : ''}</b>
+        <span>Stadion</span><b>${esc(st ? st.s : m.venue || '–')}</b>
+        <span>Místo</span><b>${esc(st ? st.m : m.city || '–')}</b>
+        ${m.score ? `<span>Výsledek</span><b>${m.score[0]} : ${m.score[1]}</b>` : ''}
+      </div>
+      ${st && st.guess ? '<div class="muted" style="margin-top:6px">⚠️ Stadion tohoto klubu nemám v databázi – místo je jen přibližné (obec, kde klub sídlí). Ověřte na webu klubu.</div>' : ''}
+      <div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${mapsQ}">🗺️ Stadion na mapě</a></div>
+    </div>
+    <div class="card">
+      <h4>🎟️ Vstupenky na zápas</h4>
+      ${ticketHtml(m)}
+    </div>
+    <div class="card">
+      <h4>Aktuální postavení v tabulce</h4>
+      <div class="kv">${tRow(hs, m.home)}${tRow(as, m.away)}</div>
+      ${m.lg === 'at' ? '<div class="muted" style="margin-top:6px">Pozn.: po 22. kole se v rakouské lize dělí body na polovinu (nadstavba).</div>' : ''}
+    </div>
+    <div class="card">
+      <h4>🚗 Autem z: ${esc(o.name)}</h4>
+      <div id="car_${m.id}"><span class="spinner"></span>Počítám trasu…</div>
+      ${st ? `<div class="links">
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${st.lat},${st.lon}&travelmode=driving">Navigace Google Maps</a>
+        <a target="_blank" rel="noopener" href="https://mapy.com/fnc/v1/route?mapset=traffic&start=${o.lon},${o.lat}&end=${st.lon},${st.lat}&routeType=car_fast">Trasa Mapy.com</a>
+      </div>` : ''}
+    </div>
+    <div class="card">
+      <h4>🅿️ Doporučené parkování</h4>
+      <div>${st ? esc(st.park) : 'Stadion se nepodařilo najít.'}</div>
+      ${st ? `<div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/parking/@${st.lat},${st.lon},15z">Parkoviště v okolí (mapa)</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/park+and+ride/@${st.lat},${st.lon},12z">P+R v okolí</a></div>` : ''}
+    </div>
+    ${st ? `<div class="card wide">
+      <h4>🗺️ Kde se hraje – ${esc(st.s)}, ${esc(st.m)}</h4>
+      <iframe class="map" loading="lazy" title="Mapa stadionu"
+        src="https://frame.mapy.cz/zakladni?x=${st.lon}&y=${st.lat}&z=16&source=coor&id=${st.lon}%2C${st.lat}"></iframe>
+      <div class="links">
+        <a target="_blank" rel="noopener" href="https://mapy.cz/zakladni?x=${st.lon}&y=${st.lat}&z=16&source=coor&id=${st.lon}%2C${st.lat}">Otevřít na Mapy.cz</a>
+        <a target="_blank" rel="noopener" href="https://mapy.cz/letecka?x=${st.lon}&y=${st.lat}&z=17&source=coor&id=${st.lon}%2C${st.lat}">Letecká mapa</a>
+      </div>
+    </div>` : ''}
+    <div class="card wide">
+      <h4>🚆 Bez auta – vlak, autobus, MHD</h4>
+      ${st && st.mhd ? `<div><b>Doporučení:</b> ${esc(st.mhd)}</div>` : ''}
+      <div id="pt_${m.id}">${past ? '<div class="muted" style="margin-top:8px">Zápas už proběhl – spoje se nehledají.</div>' : '<div style="margin-top:8px"><span class="spinner"></span>Hledám konkrétní spoje…</div>'}</div>
+      ${st ? ptLinks(m, st) : ''}
+    </div>`;
+
+  if (!st) { $('car_' + m.id).textContent = 'Stadion nenalezen.'; return; }
+  loadCar(m, st);
+  if (!past) loadTransit(m, st);
+}
+
+function ticketHtml(m) {
+  const web = findStadium(m.home, window.WEBY_KLUBU);
+  const q = encodeURIComponent(`${m.home} ${m.away} vstupenky tickets`);
+  const L = LEAGUES[m.lg];
+  const past = m.ts < NOW;
+  return `${past ? '<div class="muted">Zápas už proběhl.</div>' : `<div>Vstupenky prodává domácí klub <b>${esc(m.home)}</b>${web ? '' : ' (oficiální web nemám uložený)'}.</div>`}
+    <div class="links">
+      ${web ? `<a target="_blank" rel="noopener" href="${esc(web.u)}">🎟️ Oficiální web ${esc(m.home)}</a>` : ''}
+      <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">🔎 Najít vstupenky</a>
+    </div>
+    <div class="muted" style="margin-top:8px">${L.oldb ? 'V Německu bývá ve vstupence obvykle zahrnutá i MHD v regionu (Kombiticket) – ověřte na vstupence.' : 'Kupujte jen u klubu nebo jeho oficiálního prodejce; na přeprodejních webech hrozí neplatné vstupenky.'}</div>`;
+}
+
+const TICKET_SHOPS = [
+  ['ČD eShop', 'https://www.cd.cz/eshop/'], ['RegioJet', 'https://regiojet.cz'], ['Leo Express', 'https://www.leoexpress.com/cs'],
+  ['FlixBus', 'https://www.flixbus.cz'], ['DB (Německo)', 'https://www.bahn.de'], ['ÖBB (Rakousko)', 'https://tickets.oebb.at'],
+];
+
+function ptLinks(m, st) {
+  const o = state.origin;
+  const arr = new Date(m.ts.getTime() - ARRIVE_BEFORE);
+  const dd = new Intl.DateTimeFormat('cs-CZ', { timeZone: TZ, day: 'numeric', month: 'numeric', year: 'numeric' }).format(arr).replace(/\s/g, '');
+  const iso = dayKey(arr) + 'T' + hm(arr) + ':00';
+  const dest = st.m.split('–')[0].split('(')[0].trim();
+  return `<div class="subh">Vyhledat další spoje</div><div class="links" style="margin-top:4px">
+    <a target="_blank" rel="noopener" href="https://idos.cz/vlakyautobusy/spojeni/?f=${encodeURIComponent(o.name)}&t=${encodeURIComponent(dest)}&date=${dd}&time=${hm(arr)}&byarr=true">IDOS (vlaky + autobusy)</a>
+    <a target="_blank" rel="noopener" href="https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${encodeURIComponent(o.name)}&zo=${encodeURIComponent(dest)}&kl=2&hd=${iso}&hza=A">DB / bahn.de</a>
+    <a target="_blank" rel="noopener" href="https://fahrplan.oebb.at/bin/query.exe/dn?S=${encodeURIComponent(o.name)}&Z=${encodeURIComponent(dest)}&date=${dd}&time=${hm(arr)}&timesel=arrive&start=1">ÖBB Scotty</a>
+    <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${st.lat},${st.lon}&travelmode=transit">Google Maps (MHD)</a>
+  </div>
+  <div class="subh">🎫 Koupit jízdenku na vlak / bus</div><div class="links" style="margin-top:4px">
+    ${TICKET_SHOPS.map(([n, u]) => `<a target="_blank" rel="noopener" href="${u}">${n}</a>`).join('')}
+  </div>`;
+}
+
+// odkazy na nákup jízdenky podle dopravců v konkrétním spoji
+function itinTickets(it) {
+  const seen = new Map();
+  for (const l of it.legs) {
+    if (l.mode === 'WALK' || !l.agencyName) continue;
+    const d = window.DOPRAVCI.find(x => x.re.test(l.agencyName));
+    if (d && !seen.has(d.n)) seen.set(d.n, d.u);
+  }
+  if (!seen.size) return '';
+  return `<div class="links" style="margin-top:8px"><span class="muted" style="align-self:center">🎫 Jízdenka:</span>${[...seen].map(([n, u]) => `<a target="_blank" rel="noopener" href="${u}">${esc(n)}</a>`).join('')}</div>`;
+}
+
+async function loadCar(m, st) {
+  const o = state.origin;
+  const key = `car_${o.lat.toFixed(3)}_${o.lon.toFixed(3)}_${st.lat}_${st.lon}`;
+  let r = detailCache[key] || cacheGet(key, 30 * 86400e3);
+  const el = () => $('car_' + m.id);
+  try {
+    if (!r) {
+      const res = await getJSON(`https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${st.lon},${st.lat}?overview=false`);
+      const rt = res.routes?.[0];
+      if (!rt) throw new Error('trasa nenalezena');
+      r = { dist: rt.distance, dur: rt.duration };
+      cacheSet(key, r);
+    }
+    detailCache[key] = r;
+    // OSRM nepočítá s provozem – rezerva 10 %; dojet autem nejpozději hodinu před výkopem
+    const realDur = r.dur * 1.1;
+    const leave = new Date(m.ts.getTime() - realDur * 1000 - ARRIVE_BEFORE);
+    if (el()) el().innerHTML = `
+      <div class="big">${fmtDur(realDur)}</div>
+      <div class="kv" style="margin-top:6px">
+        <span>Vzdálenost</span><b>${Math.round(r.dist / 1000)} km</b>
+        <span>Čistý čas jízdy</span><b>${fmtDur(r.dur)}</b>
+        ${m.ts > NOW ? `<span>Vyjet nejpozději</span><b>${hm(leave)}${dayKey(leave) !== dayKey(m.ts) ? ' (předchozí den)' : ''}</b>` : ''}
+      </div>
+      <div class="muted" style="margin-top:6px">Odhad bez aktuálního provozu (+10 % rezerva). Počítá s příjezdem hodinu před výkopem – čas na zaparkování a cestu na stadion.</div>`;
+  } catch (e) {
+    if (el()) el().innerHTML = `<span class="muted">Trasu se nepodařilo spočítat (${esc(e.message)}).</span>`;
+  }
+}
+
+const MODE = {
+  WALK: ['🚶', 'pěšky'], BUS: ['🚌', 'Bus'], COACH: ['🚌', 'Dálkový bus'], TRAM: ['🚋', 'Tram'], SUBWAY: ['🚇', 'Metro'], METRO: ['🚇', 'Metro'],
+  RAIL: ['🚆', 'Vlak'], REGIONAL_RAIL: ['🚆', 'Vlak'], REGIONAL_FAST_RAIL: ['🚆', 'Vlak'], HIGHSPEED_RAIL: ['🚄', 'Vlak'], LONG_DISTANCE: ['🚄', 'Vlak'],
+  NIGHT_RAIL: ['🚆', 'Noční vlak'], SUBURBAN: ['🚈', 'S-Bahn'], FERRY: ['⛴️', 'Loď'], TROLLEYBUS: ['🚎', 'Trolejbus'], CABLE_CAR: ['🚡', 'Lanovka'], FUNICULAR: ['🚞', 'Lanovka'],
+};
+
+function itinHtml(it, oName, dName) {
+  const dep = new Date(it.startTime), arr = new Date(it.endTime);
+  const nm = (n) => n === 'START' ? oName : n === 'END' ? dName : n;
+  const legs = it.legs.filter(l => !(l.mode === 'WALK' && l.duration < 180)).map(l => {
+    const [ic, label] = MODE[l.mode] || ['🚍', l.mode];
+    if (l.mode === 'WALK') return `<div class="leg"><span>${ic}</span><span>${hm(new Date(l.startTime))} pěšky ${fmtDur(l.duration)} → ${esc(nm(l.to.name))}</span></div>`;
+    const line = l.displayName || l.routeShortName || l.tripShortName || label;
+    return `<div class="leg"><span>${ic}</span><span><span class="line">${esc(line)}</span> ${l.headsign ? `směr ${esc(l.headsign)}` : ''}<br>
+      <b>${hm(new Date(l.startTime))}</b> ${esc(nm(l.from.name))} → <b>${hm(new Date(l.endTime))}</b> ${esc(nm(l.to.name))}
+      ${l.agencyName ? `<br><span class="muted">${esc(l.agencyName)}</span>` : ''}</span></div>`;
+  }).join('');
+  return `<div class="itin"><div class="head"><span>${hm(dep)} → ${hm(arr)}</span><span class="muted">${fmtDur(it.duration)} · přestupy: ${it.transfers}</span></div>${legs}${itinTickets(it)}</div>`;
+}
+
+async function planTrips(from, to, time, arriveBy) {
+  const url = `${TRANSIT}plan?fromPlace=${from.lat},${from.lon}&toPlace=${to.lat},${to.lon}&time=${time.toISOString()}&arriveBy=${arriveBy}&numItineraries=3&maxTransfers=6`;
+  const res = await getJSON(url);
+  let its = (res.itineraries || []).filter(i => i.legs.some(l => l.mode !== 'WALK'));
+  // u příjezdu chceme nejpozdější spoje, u odjezdu nejbližší
+  its.sort((a, b) => arriveBy ? new Date(b.startTime) - new Date(a.startTime) : new Date(a.startTime) - new Date(b.startTime));
+  return its.slice(0, 3);
+}
+
+async function loadTransit(m, st) {
+  const o = state.origin;
+  const el = () => $('pt_' + m.id);
+  const key = `pt_${o.lat.toFixed(3)}_${o.lon.toFixed(3)}_${m.id}`;
+  try {
+    let data = detailCache[key];
+    if (!data) {
+      const arriveBy = new Date(m.ts.getTime() - ARRIVE_BEFORE);  // být na místě hodinu před výkopem
+      const back = new Date(m.ts.getTime() + 125 * 60e3);         // odjezd cca 20 min po konci zápasu
+      const [there, ret] = await Promise.all([
+        planTrips(o, st, arriveBy, true),
+        planTrips(st, o, back, false),
+      ]);
+      data = detailCache[key] = { there, ret };
+    }
+    const dName = st.s, oName = o.name;
+    let html = `<div class="subh" style="margin-top:12px">Tam – příjezd nejpozději ${hm(new Date(m.ts.getTime() - ARRIVE_BEFORE))} (hodinu před výkopem)</div>`;
+    html += data.there.length ? `<div class="itins">${data.there.map(i => itinHtml(i, oName, dName)).join('')}</div>`
+      : '<div class="muted">Žádné spoje nenalezeny – jízdní řády na tak vzdálené datum možná ještě nejsou zveřejněné. Zkuste odkazy níže.</div>';
+    html += `<div class="subh">Zpět – po zápase (od ${hm(new Date(m.ts.getTime() + 125 * 60e3))})</div>`;
+    html += data.ret.length ? `<div class="itins">${data.ret.map(i => itinHtml(i, dName, oName)).join('')}</div>`
+      : '<div class="muted">Žádné zpáteční spoje nenalezeny (případně už v noci nic nejede).</div>';
+    html += '<div class="muted" style="margin-top:8px">Spoje: Transitous (otevřená data jízdních řádů). Před cestou ověřte u dopravce a kupte jízdenku.</div>';
+    if (el()) el().innerHTML = html;
+  } catch (e) {
+    if (el()) el().innerHTML = `<div class="muted" style="margin-top:8px">Vyhledávání spojů selhalo (${esc(e.message)}). Použijte odkazy níže.</div>`;
+  }
+}
+
+// ============================================================
+//  Render – tabulky
+// ============================================================
+function renderTables() {
+  if ($('tabView').classList.contains('hide')) return;
+  $('tables').innerHTML = Object.entries(LEAGUES).filter(([k, L]) => state.active.includes(k) && !L.cup).map(([k, L]) => {
+    const t = state.tables[k] || [];
+    const ready = L.tsdb ? (state.tableReady[k] || state.progress[k] === 'ok') : state.progress[k] === 'ok';
+    return `<div class="card"><h4>${L.flag} ${L.name} ${SEASON_S}${state.incomplete?.[k] ? ' · ⚠️ některá kola se nenačetla, obnovte stránku' : ''}</h4>
+      ${t.length && ready ? `<table><tr><th>#</th><th>Tým</th><th>Z</th><th>V</th><th>R</th><th>P</th><th>Skóre</th><th>B</th></tr>
+      ${t.map(r => ({ ...r, logo: r.logo || logoFor(k, r.team) })).map(r => `<tr class="trow" data-lg="${k}" data-team="${esc(r.team)}" data-logo="${esc(r.logo || '')}" title="Historie a soupiska"><td>${r.rank}</td><td>${r.logo ? `<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${esc(r.team)}</td><td>${r.played}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td><b>${r.pts}</b></td></tr>`).join('')}
+      </table>` : `<div class="muted"><span class="spinner"></span>Načítám… ${L.tsdb && state.progress[k] ? '(' + esc(state.progress[k]) + ')' : ''}</div>`}</div>`;
+  }).join('');
+  $('tables').querySelectorAll('tr.trow').forEach(tr => tr.onclick = () =>
+    openTeam(tr.dataset.lg, tr.dataset.team, tr.dataset.logo));
+}
+
+// ============================================================
+//  Tým → historie, soupiska, hráč (Wikipedie + Wikidata)
+// ============================================================
+const wapi = (lang, params) => getJSON(`https://${lang}.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&${params}`);
+const wdCache = {};
+
+// najít článek o klubu na anglické Wikipedii
+async function teamTitle(team) {
+  const key = 'wt_' + norm(team);
+  const c = cacheGet(key, 30 * 86400e3);
+  if (c) return c;
+  const s = await wapi('en', 'action=query&list=search&srlimit=1&srsearch=' + encodeURIComponent(team + ' football club'));
+  const t = s.query?.search?.[0]?.title;
+  if (t) cacheSet(key, t);
+  return t;
+}
+
+// úvod článku – česky, pokud existuje česká verze, jinak anglicky
+async function wikiIntro(enTitle, thumb = 300) {
+  const en = await wapi('en', `action=query&redirects=1&prop=extracts|pageimages|pageprops|langlinks&exintro=1&explaintext=1&pithumbsize=${thumb}&lllang=cs&titles=` + encodeURIComponent(enTitle));
+  const p = en.query?.pages?.[0] || {};
+  const res = { title: p.title || enTitle, text: p.extract || '', img: p.thumbnail?.source || '', qid: p.pageprops?.wikibase_item, lang: 'en',
+    url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent((p.title || enTitle).replace(/ /g, '_')) };
+  const cs = p.langlinks?.[0]?.title;
+  if (cs) {
+    try {
+      const r = await wapi('cs', 'action=query&prop=extracts&exintro=1&explaintext=1&titles=' + encodeURIComponent(cs));
+      const t = r.query?.pages?.[0]?.extract;
+      if (t && t.length > 80) { res.text = t; res.lang = 'cs'; res.url = 'https://cs.wikipedia.org/wiki/' + encodeURIComponent(cs.replace(/ /g, '_')); }
+    } catch { }
+  }
+  return res;
+}
+
+// Wikidata: vlastnosti entity + české názvy odkazovaných položek
+async function wikidata(qid, props) {
+  if (!qid) return {};
+  if (wdCache[qid]) return wdCache[qid];
+  const e = (await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids=${qid}`)).entities?.[qid];
+  const out = {}, refIds = new Set();
+  for (const p of props) {
+    const cl = (e?.claims?.[p] || []).filter(c => c.rank !== 'deprecated');
+    const pref = cl.filter(c => c.rank === 'preferred');
+    const current = cl.filter(c => !c.qualifiers?.P582);   // bez data konce = aktuální (trenér, stadion)
+    out[p] = (pref.length ? pref : current.length ? current : cl).map(c => c.mainsnak?.datavalue?.value).filter(v => v != null);
+    out[p].forEach(v => v?.id && refIds.add(v.id));
+  }
+  if (refIds.size) {
+    const ids = [...refIds].slice(0, 50).join('|');
+    const l = (await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=labels&languages=cs|en&ids=${ids}`)).entities || {};
+    for (const p of props) out[p] = out[p].map(v => v?.id ? (l[v.id]?.labels?.cs?.value || l[v.id]?.labels?.en?.value || v.id) : v);
+  }
+  return (wdCache[qid] = out);
+}
+const wdYear = (v) => v?.time ? v.time.slice(1, 5).replace(/^0+/, '') : '';
+const wdDate = (v) => {
+  if (!v?.time) return '';
+  const [y, m, d] = v.time.slice(1, 11).split('-').map(Number);
+  return m && d ? new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' }) : String(y);
+};
+const ageFrom = (v) => {
+  if (!v?.time) return '';
+  const [y, m, d] = v.time.slice(1, 11).split('-').map(Number);
+  let a = NOW.getFullYear() - y; if (NOW.getMonth() + 1 < m || (NOW.getMonth() + 1 === m && NOW.getDate() < d)) a--;
+  return a;
+};
+const short = (txt, n = 1400) => txt.length > n ? txt.slice(0, txt.lastIndexOf('.', n) + 1 || n) + ' …' : txt;
+
+// soupiska z článku o klubu (tabulky „football-squad“ v sekci prvního týmu)
+async function squadFor(enTitle) {
+  const key = 'sq_' + norm(enTitle) + '_' + SEASON_S;
+  const c = cacheGet(key, 2 * 86400e3);
+  if (c) return c;
+  const html = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/html/' + encodeURIComponent(enTitle))).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const players = [], seen = new Set();
+  for (const tb of doc.querySelectorAll('table.football-squad')) {
+    // nadpis sekce nad tabulkou – vynechat hráče na hostování, rezervu, mládež, ženy
+    const sec = tb.closest('section');
+    const head = sec?.querySelector('h2,h3,h4')?.textContent || '';
+    if (/loan|reserve|youth|academy|women|u-?\d\d|ii\b|b team|retired|former|notable|staff/i.test(head)) continue;
+    const hdr = [...(tb.querySelector('tr')?.children || [])].map(c => c.textContent.trim().toLowerCase());
+    const iNo = hdr.findIndex(h => h.startsWith('no')), iPos = hdr.findIndex(h => h.startsWith('pos')),
+          iNat = hdr.findIndex(h => h.startsWith('nation')), iPl = hdr.findIndex(h => h.startsWith('player'));
+    if (iPl < 0) continue;
+    for (const tr of [...tb.querySelectorAll('tr')].slice(1)) {
+      const td = [...tr.children];
+      const cell = td[iPl];
+      if (!cell) continue;
+      const a = cell.querySelector('a[href^="./"]:not(.new)');   // .new = článek neexistuje
+      const raw = cell.textContent.trim();
+      const name = raw.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      const natImg = td[iNat]?.querySelector('img');
+      players.push({
+        no: td[iNo]?.textContent.trim() || '', pos: (td[iPos]?.textContent.trim() || '').toUpperCase(),
+        nat: td[iNat]?.textContent.trim() || natImg?.getAttribute('alt') || '',
+        name, captain: /captain|kapitán/i.test(raw),
+        title: a ? decodeURIComponent(a.getAttribute('href').slice(2)).replace(/_/g, ' ').split('#')[0] : '',
+      });
+    }
+    if (players.length >= 18) break;   // první tým máme
+  }
+  // fotky všech hráčů najednou (max. 50 v jednom dotazu)
+  const titles = players.map(p => p.title).filter(Boolean).slice(0, 50);
+  if (titles.length) {
+    try {
+      const r = await wapi('en', 'action=query&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=96&titles=' + encodeURIComponent(titles.join('|')));
+      const map = {};
+      (r.query?.redirects || []).forEach(x => map[x.from] = x.to);
+      const imgs = {};
+      (r.query?.pages || []).forEach(p => { if (p.thumbnail) imgs[p.title] = p.thumbnail.source; });
+      players.forEach(p => p.img = imgs[map[p.title] || p.title] || '');
+    } catch { }
+  }
+  cacheSet(key, players);
+  return players;
+}
+
+// ---------- Okno (sheet) s navigací zpět ----------
+const sheet = { stack: [] };
+function sheetShow(title, html) {
+  $('sheetTitle').textContent = title;
+  $('sheetBody').innerHTML = html;
+  $('sheetBack').style.visibility = sheet.stack.length > 1 ? 'visible' : 'hidden';
+  $('sheet').classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+}
+function sheetPush(fn) { sheet.stack.push(fn); fn(); $('sheetBody').scrollTop = 0; }
+function sheetBackFn() { if (sheet.stack.length > 1) { sheet.stack.pop(); sheet.stack[sheet.stack.length - 1](); } }
+function sheetClose() { sheet.stack = []; $('sheet').classList.add('hide'); document.body.style.overflow = ''; }
+$('sheetBack').onclick = sheetBackFn;
+$('sheetClose').onclick = sheetClose;
+$('sheetBg').onclick = sheetClose;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hide')) sheetClose(); });
+const loadingHtml = (t) => `<div class="muted" style="padding:30px 0;text-align:center"><span class="spinner"></span>${t}</div>`;
+
+function openTeam(lg, team, logo) {
+  sheet.stack = [];
+  const view = { lg, team, logo, squadOpen: false };
+  sheetPush(() => renderTeam(view));
+}
+
+async function renderTeam(v) {
+  const s = standing(v.lg, v.team);
+  if (!v.info) {
+    sheetShow(v.team, loadingHtml('Načítám historii klubu…'));
+    try {
+      v.title = await teamTitle(v.team);
+      v.info = await wikiIntro(v.title);
+      v.wd = await wikidata(v.info.qid, ['P571', 'P115', 'P286', 'P1449']);
+    } catch (e) { v.info = { text: '', err: e.message }; v.wd = {}; }
+    if (sheet.stack.length === 0) return;   // mezitím zavřeno
+  }
+  const i = v.info, wd = v.wd || {};
+  const L = LEAGUES[v.lg];
+  const facts = [
+    wd.P571?.[0] && ['Založen', wdYear(wd.P571[0])],
+    wd.P115?.[0] && ['Stadion', wd.P115[0]],
+    wd.P286?.[0] && ['Trenér', wd.P286[wd.P286.length - 1]],
+    wd.P1449?.[0] && ['Přezdívka', wd.P1449.map(x => x.text || x).slice(0, 2).join(', ')],
+    s && ['Tabulka', `${s.rank}. místo · ${s.pts} b · ${s.played} zápasů`],
+  ].filter(Boolean);
+  let html = `<div class="hero">${v.logo ? `<img src="${esc(v.logo)}" alt="">` : ''}<div><h2>${esc(v.team)}</h2><div class="sub">${L.flag} ${L.name}</div></div></div>`;
+  if (facts.length) html += `<div class="card" style="margin-bottom:14px"><div class="kv">${facts.map(([k, x]) => `<span>${k}</span><b>${esc(x)}</b>`).join('')}</div></div>`;
+  html += `<div class="card"><h4>Historie klubu</h4><div class="prose">${i.text ? esc(short(i.text)) : '<span class="muted">Informace o klubu se nepodařilo načíst.</span>'}</div>
+    ${i.url ? `<div class="links"><a target="_blank" rel="noopener" href="${esc(i.url)}">Celý článek na Wikipedii${i.lang === 'en' ? ' (anglicky)' : ''}</a></div>` : ''}</div>`;
+  html += `<button class="primary bigbtn" id="squadBtn">${v.squadOpen ? 'Skrýt soupisku' : '👥 Zobrazit soupisku'}</button><div id="squadBox"></div>`;
+  sheetShow(v.team, html);
+  $('squadBtn').onclick = () => { v.squadOpen = !v.squadOpen; renderTeam(v); };
+  if (v.squadOpen) renderSquad(v);
+}
+
+const POS = [['GK', 'Brankáři'], ['DF', 'Obránci'], ['MF', 'Záložníci'], ['FW', 'Útočníci']];
+async function renderSquad(v) {
+  const box = $('squadBox');
+  if (!v.squad) {
+    box.innerHTML = loadingHtml('Načítám soupisku…');
+    try { v.squad = await squadFor(v.info.title || v.title); } catch { v.squad = []; }
+    if (!$('squadBox')) return;
+  }
+  if (!v.squad.length) { $('squadBox').innerHTML = '<div class="muted" style="padding:16px 4px">Soupisku se nepodařilo najít.</div>'; return; }
+  const groups = POS.map(([k, n]) => [n, v.squad.filter(p => p.pos === k)]);
+  const other = v.squad.filter(p => !POS.some(([k]) => k === p.pos));
+  if (other.length) groups.push(['Ostatní', other]);
+  $('squadBox').innerHTML = groups.filter(([, l]) => l.length).map(([n, l]) => `<div class="group-h">${n} · ${l.length}</div><div class="group">${
+    l.map(p => `<div class="prow" data-i="${v.squad.indexOf(p)}"><span class="no">${esc(p.no)}</span>
+      ${p.img ? `<img class="av" src="${esc(p.img)}" alt="" loading="lazy">` : '<span class="av"></span>'}
+      <span class="nm">${esc(p.name)}${p.captain ? ' <span class="muted">(C)</span>' : ''}</span><span class="nat">${esc(p.nat)}</span><span class="go">›</span></div>`).join('')
+  }</div>`).join('') + '<div class="muted">Zdroj: Wikipedie – soupiska nemusí odrážet úplně poslední přestupy.</div>';
+  $('squadBox').querySelectorAll('.prow').forEach(el => el.onclick = () => {
+    const p = v.squad[+el.dataset.i];
+    const pv = { p, team: v.team };
+    sheetPush(() => renderPlayer(pv));
+  });
+}
+
+async function renderPlayer(pv) {
+  const p = pv.p;
+  if (!pv.info) {
+    sheetShow(p.name, loadingHtml('Načítám informace o hráči…'));
+    try {
+      pv.info = p.title ? await wikiIntro(p.title, 500) : { text: '' };
+      pv.wd = await wikidata(pv.info.qid, ['P569', 'P19', 'P27', 'P413', 'P2048', 'P1532', 'P18']);
+      // fotka: z Wikipedie, jinak z Wikimedia Commons (Wikidata P18)
+      if (!pv.info.img && pv.wd.P18?.[0]) pv.info.img = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(pv.wd.P18[0]) + '?width=400';
+    } catch { pv.info = { text: '' }; pv.wd = {}; }
+    if (!sheet.stack.length) return;
+  }
+  const i = pv.info, wd = pv.wd || {};
+  const hgt = wd.P2048?.[0];
+  const height = hgt ? (() => { const a = parseFloat(hgt.amount); return a < 3 ? Math.round(a * 100) + ' cm' : Math.round(a) + ' cm'; })() : '';
+  const posName = { GK: 'brankář', DF: 'obránce', MF: 'záložník', FW: 'útočník' }[p.pos] || p.pos;
+  const facts = [
+    ['Klub', pv.team],
+    p.no && ['Číslo dresu', p.no],
+    ['Pozice', p.pos ? posName : (wd.P413 || []).slice(0, 2).join(', ')],
+    (wd.P1532?.[0] || wd.P27?.[0] || p.nat) && ['Národnost', wd.P1532?.[0] || wd.P27?.[0] || p.nat],
+    wd.P569?.[0] && ['Narozen', `${wdDate(wd.P569[0])} (${ageFrom(wd.P569[0])} let)`],
+    wd.P19?.[0] && ['Místo narození', wd.P19[0]],
+    height && ['Výška', height],
+    p.captain && ['Role', 'kapitán týmu'],
+  ].filter(Boolean);
+  const html = `<div class="hero">${i.img ? `<img class="photo" src="${esc(i.img)}" alt="${esc(p.name)}">` : ''}
+      <div><h2>${esc(p.name)}</h2><div class="sub">${esc(posName)} · ${esc(pv.team)}</div></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="kv">${facts.map(([k, x]) => `<span>${k}</span><b>${esc(x)}</b>`).join('')}</div></div>
+    <div class="card"><h4>O hráči</h4><div class="prose">${i.text ? esc(short(i.text, 1600)) : '<span class="muted">O tomto hráči Wikipedie zatím nemá článek.</span>'}</div>
+      ${i.url && p.title ? `<div class="links"><a target="_blank" rel="noopener" href="${esc(i.url)}">Celý článek na Wikipedii${i.lang === 'en' ? ' (anglicky)' : ''}</a></div>` : ''}</div>`;
+  sheetShow(p.name, html);
+}
+
+// ============================================================
+//  Ovládání
+// ============================================================
+function setOrigin(o) {
+  state.origin = o;
+  localStorage.setItem('fk_origin', JSON.stringify(o));
+  renderStatus();
+  if (state.openMatch) { const m = state.matches.get(state.openMatch); if (m) loadDetail(m); }
+}
+$('originInput').value = state.origin.name;
+$('originBtn').onclick = async () => {
+  const q = $('originInput').value.trim();
+  if (!q) return;
+  $('originNow').textContent = 'Hledám místo…';
+  try {
+    const g = await geocode(q);
+    if (!g) { $('originNow').textContent = 'Místo nenalezeno, zkuste jiný název.'; return; }
+    setOrigin({ name: q, lat: g.lat, lon: g.lon });
+  } catch (e) { $('originNow').textContent = 'Chyba hledání: ' + e.message; }
+};
+$('originInput').onkeydown = (e) => { if (e.key === 'Enter') $('originBtn').click(); };
+$('geoBtn').onclick = () => {
+  if (!navigator.geolocation) return alert('Prohlížeč nepodporuje určení polohy.');
+  navigator.geolocation.getCurrentPosition(
+    p => { $('originInput').value = 'Moje poloha'; setOrigin({ name: 'Moje poloha', lat: p.coords.latitude, lon: p.coords.longitude }); },
+    () => alert('Polohu se nepodařilo zjistit.'));
+};
+$('prevM').onclick = () => { state.month = new Date(state.month.getFullYear(), state.month.getMonth() - 1, 1); state.selDay = null; renderCalendar(); };
+$('nextM').onclick = () => { state.month = new Date(state.month.getFullYear(), state.month.getMonth() + 1, 1); state.selDay = null; renderCalendar(); };
+$('todayBtn').onclick = () => { state.month = new Date(NOW.getFullYear(), NOW.getMonth(), 1); state.selDay = dayKey(NOW); renderCalendar(); };
+$('tabCal').onclick = () => { $('calView').classList.remove('hide'); $('tabView').classList.add('hide'); $('tabCal').classList.add('on'); $('tabTab').classList.remove('on'); };
+$('tabTab').onclick = () => { $('tabView').classList.remove('hide'); $('calView').classList.add('hide'); $('tabTab').classList.add('on'); $('tabCal').classList.remove('on'); renderTables(); };
+
+// ============================================================
+//  Start
+// ============================================================
+// nově přidané soutěže zapnout i těm, kdo už mají uložený výběr lig z dřívějška
+{
+  const known = JSON.parse(localStorage.getItem('fk_known') || (localStorage.getItem('fk_dfb_added') ? '["cz","at","bl1","bl2","dfb"]' : '["cz","at","bl1","bl2"]'));
+  for (const k of Object.keys(LEAGUES)) if (!known.includes(k) && !state.active.includes(k)) state.active.push(k);
+  localStorage.setItem('fk_active', JSON.stringify(state.active));
+  localStorage.setItem('fk_known', JSON.stringify(Object.keys(LEAGUES)));
+}
+renderChips();
+renderStatus();
+renderCalendar();
+loadOLDB('bl1');
+loadOLDB('bl2');
+loadOLDB('bl3');
+loadOLDB('dfb');
+loadTSDB('cz');  // obě ligy sdílí jednu frontu dotazů (limit API), kola se střídají
+loadTSDB('at');
+</script>
+</body>
+</html>
